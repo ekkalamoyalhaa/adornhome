@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
+import Image from "next/image";
 
 interface Category {
   id: string;
@@ -14,6 +15,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [logo, setLogo] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -28,6 +30,33 @@ export function Header() {
       .catch(() => setCategories([]));
   }, []);
 
+  useEffect(() => {
+    fetch("/api/settings?key=site_logo")
+      .then((r) => r.json())
+      .then((data) => setLogo(data.value))
+      .catch(() => setLogo(null));
+  }, []);
+
+  const Logo = () => {
+    if (logo) {
+      return (
+        <Image
+          src={logo}
+          alt="The Oddative"
+          width={140}
+          height={40}
+          className="h-8 w-auto object-contain"
+          priority
+        />
+      );
+    }
+    return (
+      <span className="font-serif text-[22px] tracking-wide text-foreground">
+        the oddative
+      </span>
+    );
+  };
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
@@ -37,7 +66,6 @@ export function Header() {
       }`}
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-10 h-[72px] flex items-center justify-between relative">
-        {/* Desktop: Shop link on left */}
         <div className="hidden lg:flex items-center w-[120px]">
           <Link
             href="/shop"
@@ -47,23 +75,17 @@ export function Header() {
           </Link>
         </div>
 
-        {/* Mobile: Logo on left */}
-        <Link
-          href="/"
-          className="lg:hidden font-serif text-[22px] tracking-wide text-foreground"
-        >
-          the oddative
+        <Link href="/" className="lg:hidden">
+          <Logo />
         </Link>
 
-        {/* Desktop: Centered logo */}
         <Link
           href="/"
-          className="hidden lg:block absolute left-1/2 -translate-x-1/2 font-serif text-[22px] tracking-wide text-foreground"
+          className="hidden lg:block absolute left-1/2 -translate-x-1/2"
         >
-          the oddative
+          <Logo />
         </Link>
 
-        {/* Right: hamburger only */}
         <div className="flex items-center justify-end w-[120px]">
           <button
             className="hover:opacity-60 transition-opacity duration-300"
@@ -75,7 +97,6 @@ export function Header() {
         </div>
       </div>
 
-      {/* Slide-out drawer */}
       {menuOpen && (
         <div className="fixed inset-0 z-50 flex">
           <div
@@ -84,13 +105,12 @@ export function Header() {
           />
           <div className="fixed top-0 right-0 w-full max-w-sm h-dvh bg-cream-canvas flex flex-col">
             <div className="flex items-center justify-between px-8 py-7 border-b border-border">
-              <span className="font-serif text-xl text-foreground">the oddative</span>
+              <Logo />
               <button onClick={() => setMenuOpen(false)} aria-label="Close menu">
                 <X className="h-5 w-5 text-foreground" />
               </button>
             </div>
             <nav className="flex-1 px-8 py-10 space-y-1 overflow-y-auto">
-              {/* Shop */}
               <Link
                 href="/shop"
                 onClick={() => setMenuOpen(false)}
@@ -98,8 +118,6 @@ export function Header() {
               >
                 Shop
               </Link>
-
-              {/* Journal */}
               <Link
                 href="/journal"
                 onClick={() => setMenuOpen(false)}
@@ -107,11 +125,11 @@ export function Header() {
               >
                 Journal
               </Link>
-
-              {/* Collections */}
               {categories.length > 0 && (
                 <div className="pt-6">
-                  <p className="label-caps text-[10px] text-muted-foreground mb-4">Collections</p>
+                  <p className="label-caps text-[10px] text-muted-foreground mb-4">
+                    Collections
+                  </p>
                   {categories.map((cat) => (
                     <Link
                       key={cat.id}
