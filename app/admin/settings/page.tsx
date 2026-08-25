@@ -2,19 +2,32 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { PageHeader, Button } from "@/components/admin/ui";
+import { PageHeader, Button, Input } from "@/components/admin/ui";
 import { Plus } from "lucide-react";
+
+interface SettingsMap {
+  site_logo?: string;
+  logo_width?: string;
+  logo_height?: string;
+  header_height?: string;
+}
 
 export default function SettingsPage() {
   const [logo, setLogo] = useState<string>("");
+  const [logoWidth, setLogoWidth] = useState<string>("140");
+  const [logoHeight, setLogoHeight] = useState<string>("40");
+  const [headerHeight, setHeaderHeight] = useState<string>("72");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetch("/api/settings?key=site_logo")
+    fetch("/api/settings")
       .then((r) => r.json())
-      .then((data) => {
-        setLogo(data.value ?? "");
+      .then((data: SettingsMap) => {
+        setLogo(data.site_logo ?? "");
+        setLogoWidth(data.logo_width ?? "140");
+        setLogoHeight(data.logo_height ?? "40");
+        setHeaderHeight(data.header_height ?? "72");
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -32,72 +45,128 @@ export default function SettingsPage() {
     }
   }
 
-  async function handleSave() {
-    setSaving(true);
+  async function saveSetting(key: string, value: string) {
     await fetch("/api/settings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: "site_logo", value: logo }),
+      body: JSON.stringify({ key, value }),
     });
-    setSaving(false);
   }
 
-  if (loading) return <div className="px-8 py-10 text-sm text-muted-foreground">Loading…</div>;
+  async function handleSave() {
+    setSaving(true);
+    await Promise.all([
+      saveSetting("site_logo", logo),
+      saveSetting("logo_width", logoWidth),
+      saveSetting("logo_height", logoHeight),
+      saveSetting("header_height", headerHeight),
+    ]);
+    setSaving(false);
+  }
 
   return (
     <div className="px-8 py-10 max-w-xl">
       <PageHeader title="Settings" subtitle="Site-wide configuration" />
 
-      <div className="mt-8 space-y-6">
-        <div className="space-y-3">
-          <label className="text-[10px] tracking-widest uppercase text-muted-foreground">
-            Site Logo
-          </label>
-
-          {logo ? (
-            <div className="relative h-16 w-auto max-w-[200px]">
-              <Image
-                src={logo}
-                alt="Site logo"
-                fill
-                className="object-contain object-left"
-              />
-            </div>
-          ) : (
-            <div className="h-16 w-40 bg-secondary flex items-center justify-center text-xs text-muted-foreground">
-              No logo set
-            </div>
-          )}
-
-          <div className="flex items-center gap-3">
-            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 text-[10px] tracking-widest uppercase bg-secondary hover:bg-secondary/80 transition-colors border border-border rounded-sm">
-              <Plus className="h-4 w-4" />
-              {logo ? "Change Logo" : "Upload Logo"}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleUpload}
-              />
+      {loading ? (
+        <div className="mt-8 text-sm text-muted-foreground">Loading…</div>
+      ) : (
+        <div className="mt-8 space-y-6">
+          {/* Logo Upload */}
+          <div className="space-y-3">
+            <label className="text-[10px] tracking-widest uppercase text-muted-foreground">
+              Site Logo
             </label>
-            {logo && (
-              <button
-                onClick={() => setLogo("")}
-                className="text-xs text-destructive hover:underline"
-              >
-                Remove
-              </button>
-            )}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Recommended: PNG with transparent background, ~200×60px.
-          </p>
-        </div>
 
-        <Button onClick={handleSave} disabled={saving}>
-          {saving ? "Saving…" : "Save Settings"}
-        </Button>
-      </div>
+            {logo ? (
+              <div
+                className="relative bg-secondary overflow-hidden"
+                style={{ width: Number(logoWidth) || 140, height: Number(logoHeight) || 40 }}
+              >
+                <Image
+                  src={logo}
+                  alt="Site logo"
+                  fill
+                  className="object-contain object-left"
+                />
+              </div>
+            ) : (
+              <div className="h-16 w-40 bg-secondary flex items-center justify-center text-xs text-muted-foreground">
+                No logo set
+              </div>
+            )}
+
+            <div className="flex items-center gap-3">
+              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 text-[10px] tracking-widest uppercase bg-secondary hover:bg-secondary/80 transition-colors border border-border rounded-sm">
+                <Plus className="h-4 w-4" />
+                {logo ? "Change Logo" : "Upload Logo"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleUpload}
+                />
+              </label>
+              {logo && (
+                <button
+                  onClick={() => setLogo("")}
+                  className="text-xs text-destructive hover:underline"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Dimensions */}
+          <div className="grid grid-cols-3 gap-4 pt-2">
+            <div className="space-y-1.5">
+              <label className="text-[10px] tracking-widest uppercase text-muted-foreground">
+                Logo Width (px)
+              </label>
+              <Input
+                type="number"
+                value={logoWidth}
+                onChange={(e) => setLogoWidth(e.target.value)}
+                min={20}
+                max={400}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[10px] tracking-widest uppercase text-muted-foreground">
+                Logo Height (px)
+              </label>
+              <Input
+                type="number"
+                value={logoHeight}
+                onChange={(e) => setLogoHeight(e.target.value)}
+                min={20}
+                max={200}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[10px] tracking-widest uppercase text-muted-foreground">
+                Header Height (px)
+              </label>
+              <Input
+                type="number"
+                value={headerHeight}
+                onChange={(e) => setHeaderHeight(e.target.value)}
+                min={40}
+                max={120}
+              />
+            </div>
+          </div>
+
+          <p className="text-xs text-muted-foreground">
+            Recommended: PNG with transparent background. Changes apply immediately after save.
+          </p>
+
+          <Button onClick={handleSave} disabled={saving}>
+            {saving ? "Saving…" : "Save Settings"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

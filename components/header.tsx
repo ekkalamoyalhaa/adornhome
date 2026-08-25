@@ -11,11 +11,27 @@ interface Category {
   slug: string;
 }
 
+interface SiteSettings {
+  site_logo: string | null;
+  logo_width: string;
+  logo_height: string;
+  header_height: string;
+}
+
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [logo, setLogo] = useState<string | null>(null);
+  const [settings, setSettings] = useState<SiteSettings>({
+    site_logo: null,
+    logo_width: "140",
+    logo_height: "40",
+    header_height: "72",
+  });
+
+  const headerH = Number(settings.header_height) || 72;
+  const logoW = Number(settings.logo_width) || 140;
+  const logoH = Number(settings.logo_height) || 40;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -31,23 +47,31 @@ export function Header() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/settings?key=site_logo")
+    fetch("/api/settings")
       .then((r) => r.json())
-      .then((data) => setLogo(data.value))
-      .catch(() => setLogo(null));
+      .then((data) =>
+        setSettings({
+          site_logo: data.site_logo ?? null,
+          logo_width: data.logo_width ?? "140",
+          logo_height: data.logo_height ?? "40",
+          header_height: data.header_height ?? "72",
+        })
+      )
+      .catch(() => {});
   }, []);
 
   const Logo = () => {
-    if (logo) {
+    if (settings.site_logo) {
       return (
-        <Image
-          src={logo}
-          alt="The Oddative"
-          width={140}
-          height={40}
-          className="h-8 w-auto object-contain"
-          priority
-        />
+        <div style={{ width: logoW, height: logoH }} className="relative">
+          <Image
+            src={settings.site_logo}
+            alt="The Oddative"
+            fill
+            className="object-contain object-left"
+            priority
+          />
+        </div>
       );
     }
     return (
@@ -65,7 +89,10 @@ export function Header() {
           : "bg-transparent"
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-10 h-[72px] flex items-center justify-between relative">
+      <div
+        className="max-w-[1440px] mx-auto px-6 lg:px-10 flex items-center justify-between relative"
+        style={{ height: headerH }}
+      >
         <div className="hidden lg:flex items-center w-[120px]">
           <Link
             href="/shop"
@@ -104,7 +131,10 @@ export function Header() {
             onClick={() => setMenuOpen(false)}
           />
           <div className="fixed top-0 right-0 w-full max-w-sm h-dvh bg-cream-canvas flex flex-col">
-            <div className="flex items-center justify-between px-8 py-7 border-b border-border">
+            <div
+              className="flex items-center justify-between px-8 border-b border-border"
+              style={{ height: headerH }}
+            >
               <Logo />
               <button onClick={() => setMenuOpen(false)} aria-label="Close menu">
                 <X className="h-5 w-5 text-foreground" />
