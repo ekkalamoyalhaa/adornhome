@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Volume Etude palette — quiet luxury, warm neutrals, high-contrast serif */
+  --background: #F6F4EC;                 /* cream canvas — brand surface */
+  --foreground: #2B1E18;                 /* charcoal — brand ink */
+  --card: #ffffff;                       /* surface-container-lowest — floated tonal layer */
+  --card-foreground: #2B1E18;            /* charcoal */
+  --popover: #ffffff;                    /* surface-container-lowest */
+  --popover-foreground: #2B1E18;         /* charcoal */
+  --primary: #2B1E18;                    /* charcoal — primary ink */
+  --primary-foreground: #ffffff;         /* on-primary */
+  --secondary: #ffffff;                  /* white — floated surface for tonal layering */
+  --secondary-foreground: #2B1E18;       /* charcoal */
+  --muted: #eeeeee;                      /* surface-container */
+  --muted-foreground: #A9957B;           /* soft beige — labels, prices, metadata */
+  --accent: #6d5c45;                     /* secondary — warm brown accent */
+  --accent-foreground: #ffffff;          /* on-secondary */
+  --destructive: #ba1a1a;                /* error */
+  --destructive-foreground: #ffffff;     /* on-error */
+  --border: #d2c4be;                     /* outline-variant — whisper hairline */
+  --input: #e8e8e8;                      /* surface-container-high */
+  --ring: #2B1E18;                       /* charcoal — focus border shift */
+  --dark-section: #2B1E18;               /* primary-container — dark charcoal sections */
+  --sand: #d2c4be;                       /* outline-variant, warm sand tone */
+  --radius: 0rem;                        /* sharp corners — Volume Etude aesthetic */
+
+  /* charts */
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+
+  /* sidebar */
+  --sidebar: #F6F4EC;
+  --sidebar-foreground: #2B1E18;
+  --sidebar-primary: #2B1E18;
+  --sidebar-primary-foreground: #F6F4EC;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #2B1E18;
+  --sidebar-border: #d2c4be;
+  --sidebar-ring: #2B1E18;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+  --radius-xl: 0rem;
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Volume Etude — label style used throughout */
+.label-caps {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Thin rule used under product category labels */
+.thin-rule {
+  border-top: 1px solid var(--border);
+  margin: 0.5rem 0 0.4rem;
+}
