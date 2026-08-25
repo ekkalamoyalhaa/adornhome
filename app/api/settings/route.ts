@@ -1,103 +1,35 @@
-"use client";
+import { NextRequest, NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import { PageHeader, Button } from "@/components/admin/ui";
-import { Plus } from "lucide-react";
+// GET /api/settings?key=site_logo
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const key = searchParams.get("key");
 
-export default function SettingsPage() {
-  const [logo, setLogo] = useState<string>("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/settings?key=site_logo")
-      .then((r) => r.json())
-      .then((data) => {
-        setLogo(data.value ?? "");
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, []);
-
-  async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const form = new FormData();
-    form.append("file", file);
-    const res = await fetch("/api/upload", { method: "POST", body: form });
-    if (res.ok) {
-      const { url } = await res.json();
-      setLogo(url);
-    }
+  if (key) {
+    const setting = await prisma.setting.findUnique({ where: { key } });
+    return NextResponse.json({ key, value: setting?.value ?? null });
   }
 
-  async function handleSave() {
-    setSaving(true);
-    await fetch("/api/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: "site_logo", value: logo }),
-    });
-    setSaving(false);
-  }
+  const settings = await prisma.setting.findMany();
+  const map = Object.fromEntries(settings.map((s) => [s.key, s.value]));
+  return NextResponse.json(map);
+}
 
-  if (loading) return <div className="px-8 py-10 text-sm text-muted-foreground">Loading…</div>;
+// POST /api/settings — admin only
+export async function POST(request: NextRequest) {
+  const admin = await requireAdmin(request);
+  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  return (
-    <div className="px-8 py-10 max-w-xl">
-      <PageHeader title="Settings" subtitle="Site-wide configuration" />
+  const body = await request.json();
+  const { key, value } = body;
+  if (!key) return NextResponse.json({ error: "Key is required" }, { status: 400 });
 
-      <div className="mt-8 space-y-6">
-        <div className="space-y-3">
-          <label className="text-[10px] tracking-widest uppercase text-muted-foreground">
-            Site Logo
-          </label>
-
-          {logo ? (
-            <div className="relative h-16 w-auto max-w-[200px]">
-              <Image
-                src={logo}
-                alt="Site logo"
-                fill
-                className="object-contain object-left"
-              />
-            </div>
-          ) : (
-            <div className="h-16 w-40 bg-secondary flex items-center justify-center text-xs text-muted-foreground">
-              No logo set
-            </div>
-          )}
-
-          <div className="flex items-center gap-3">
-            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 text-[10px] tracking-widest uppercase bg-secondary hover:bg-secondary/80 transition-colors border border-border rounded-sm">
-              <Plus className="h-4 w-4" />
-              {logo ? "Change Logo" : "Upload Logo"}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleUpload}
-              />
-            </label>
-            {logo && (
-              <button
-                onClick={() => setLogo("")}
-                className="text-xs text-destructive hover:underline"
-              >
-                Remove
-              </button>
-            )}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Recommended: PNG with transparent background, ~200×60px.
-          </p>
-        </div>
-
-        <Button onClick={handleSave} disabled={saving}>
-          {saving ? "Saving…" : "Save Settings"}
-        </Button>
-      </div>
-    </div>
-  );
+  const setting = await prisma.setting.upsert({
+    where: { key },
+    update: { value: String(value) },
+    create: { key, value: String(value) },
+  });
+  return NextResponse.json(setting);
 }

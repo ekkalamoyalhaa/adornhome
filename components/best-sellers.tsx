@@ -33,7 +33,6 @@ export async function BestSellers() {
           </Link>
         </div>
 
-        {/* Horizontal scroll carousel */}
         <div className="flex gap-5 overflow-x-auto pb-4 -mx-6 px-6 lg:mx-0 lg:px-0 scrollbar-hide snap-x snap-mandatory">
           {products.map((p: { id: string; name: string; slug: string; price: number; comparePrice?: number | null; image?: string | null; category?: { name: string; slug: string } | null; isNew: boolean; bestSeller: boolean }) => (
             <div key={p.id} className="snap-start shrink-0 w-[220px] lg:w-[260px]">

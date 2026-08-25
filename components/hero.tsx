@@ -5,7 +5,7 @@ export function Hero() {
   return (
     <section className="relative w-full h-screen min-h-[700px] flex items-center justify-center">
       <Image
-        src="/images/hero-volume-etude.jpg"
+        src="/images/hero.jpg"
         alt="Volume Étude"
         fill
         className="object-cover saturate-[0.7] brightness-105"

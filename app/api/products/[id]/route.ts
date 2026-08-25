@@ -26,7 +26,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const data: Record<string, unknown> = {};
   const allowed = [
     "name", "slug", "description", "price", "comparePrice",
-    "image", "stock", "isNew", "featured", "isActive", "categoryId",
+    "image", "stock", "isNew", "featured", "bestSeller", "isActive", "categoryId", "attributes",
   ];
   for (const key of allowed) {
     if (key in body) data[key] = body[key];

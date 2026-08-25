@@ -9,7 +9,7 @@ export function IntentionSection() {
           src="/images/about-craftsman.jpg"
           alt="The Intention"
           fill
-          className="object-cover"
+          className="object-cover saturate-[0.6]"
         />
         {/* Diagonal grid overlay */}
         <div

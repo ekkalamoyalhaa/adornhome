@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json();
   const {
     name, slug, description, price, comparePrice,
-    image, images, stock, isNew, featured, bestSeller, isActive, categoryId,
+    image, images, stock, isNew, featured, bestSeller, isActive, categoryId, attributes,
   } = body;
 
   if (!name || !slug || !price || !categoryId) {
@@ -72,6 +72,7 @@ export async function POST(request: NextRequest) {
         featured: Boolean(featured),
         bestSeller: Boolean(bestSeller),
         isActive: isActive !== false,
+        attributes: attributes ?? undefined,
         categoryId,
       },
       include: { category: true },

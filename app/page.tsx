@@ -14,12 +14,12 @@ export default function HomePage() {
       <Header />
       <main>
         <Hero />
+        <BestSellers />
         <FeaturedProducts />
         <CategoryGrid />
-        <BestSellers />
+        <AboutSection />
         <IntentionSection />
         <Testimonials />
-        <AboutSection />
       </main>
       <Footer />
     </>

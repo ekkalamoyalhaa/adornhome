@@ -9,18 +9,28 @@ import {
 import { Plus, Pencil, Trash2 } from "lucide-react";
 
 interface Category { id: string; name: string; slug: string; }
+
 interface Product {
   id: string; name: string; slug: string; description?: string;
   price: number; comparePrice?: number; image?: string;
   stock: number; isNew: boolean; featured: boolean;
   bestSeller: boolean; isActive: boolean;
   categoryId: string; category?: { name: string };
+  attributes?: Record<string, string> | null;
 }
+
+const defaultAttributes: Record<string, string> = {
+  Material: "Concrete",
+  "Made in": "Maldives",
+  Handcrafted: "Yes — each piece is unique",
+  Care: "Wipe with damp cloth. Avoid prolonged water exposure.",
+};
 
 const empty = (): Partial<Product> => ({
   name: "", slug: "", description: "", price: 0, comparePrice: undefined,
   image: "", stock: 0, isNew: false, featured: false,
   bestSeller: false, isActive: true, categoryId: "",
+  attributes: { ...defaultAttributes },
 });
 
 function slugify(s: string) {
@@ -53,8 +63,24 @@ export default function ProductsPage() {
   useEffect(() => { load(); }, []);
 
   function openCreate() { setForm(empty()); setEditing(null); setModal("create"); }
-  function openEdit(p: Product) { setForm({ ...p }); setEditing(p); setModal("edit"); }
+  function openEdit(p: Product) {
+    setForm({
+      ...p,
+      attributes: p.attributes && typeof p.attributes === "object"
+        ? p.attributes
+        : { ...defaultAttributes },
+    });
+    setEditing(p);
+    setModal("edit");
+  }
   function field(key: keyof Product, value: unknown) { setForm((f) => ({ ...f, [key]: value })); }
+
+  function attrField(key: string, value: string) {
+    setForm((f) => ({
+      ...f,
+      attributes: { ...(f.attributes ?? {}), [key]: value },
+    }));
+  }
 
   function handleName(name: string) {
     setForm((f) => ({
@@ -92,6 +118,8 @@ export default function ProductsPage() {
     { value: "", label: "Select category…" },
     ...categories.map((c) => ({ value: c.id, label: c.name })),
   ];
+
+  const attrEntries = Object.entries(form.attributes ?? defaultAttributes);
 
   return (
     <div className="px-8 py-10">
@@ -197,55 +225,63 @@ export default function ProductsPage() {
             <Input label="Stock" name="stock" type="number" value={form.stock ?? 0} onChange={(e) => field("stock", parseInt(e.target.value))} required />
             <Select label="Category" name="categoryId" value={form.categoryId ?? ""} onChange={(e) => field("categoryId", e.target.value)} options={catOptions} required />
           </div>
+
+          {/* Image upload */}
           <div className="space-y-2">
-  <label className="text-[10px] tracking-widest uppercase text-muted-foreground">
-    Product Image
-  </label>
+            <label className="text-[10px] tracking-widest uppercase text-muted-foreground">
+              Product Image
+            </label>
+            {form.image && (
+              <div className="relative h-24 w-24 bg-secondary overflow-hidden rounded-sm">
+                <Image src={form.image} alt="Product" fill className="object-cover" />
+              </div>
+            )}
+            <div className="flex items-center gap-3">
+              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 text-[10px] tracking-widest uppercase bg-secondary hover:bg-secondary/80 transition-colors border border-border rounded-sm">
+                <Plus className="h-4 w-4" />
+                {form.image ? "Change Image" : "Upload Image"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const uploadForm = new FormData();
+                    uploadForm.append("file", file);
+                    const res = await fetch("/api/upload", { method: "POST", body: uploadForm });
+                    if (res.ok) {
+                      const { url } = await res.json();
+                      field("image", url);
+                    }
+                  }}
+                />
+              </label>
+              {form.image && (
+                <span className="text-xs text-muted-foreground font-mono truncate max-w-[250px]">
+                  {form.image}
+                </span>
+              )}
+            </div>
+          </div>
 
-  {/* Preview */}
-  {form.image && (
-    <div className="relative h-24 w-24 bg-secondary overflow-hidden rounded-sm">
-      <Image src={form.image} alt="Product" fill className="object-cover" />
-    </div>
-  )}
+          {/* Attributes */}
+          <div className="pt-2 space-y-3">
+            <p className="text-[10px] tracking-widest uppercase text-muted-foreground">Product Attributes</p>
+            {attrEntries.map(([key, value]) => (
+              <div key={key} className="grid grid-cols-[120px_1fr] gap-3 items-center">
+                <span className="text-xs text-muted-foreground">{key}</span>
+                <Input
+                  name={`attr-${key}`}
+                  value={value}
+                  onChange={(e) => attrField(key, e.target.value)}
+                  placeholder={key}
+                />
+              </div>
+            ))}
+          </div>
 
-  <div className="flex items-center gap-3">
-    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 text-[10px] tracking-widest uppercase bg-secondary hover:bg-secondary/80 transition-colors border border-border rounded-sm">
-      <Plus className="h-4 w-4" />
-      {form.image ? "Change Image" : "Upload Image"}
-      <input
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-
-          const uploadForm = new FormData();
-          uploadForm.append("file", file);
-
-          const res = await fetch("/api/upload", {
-            method: "POST",
-            body: uploadForm,
-          });
-
-          if (res.ok) {
-            const { url } = await res.json();
-            field("image", url); // Auto-fills the path
-          }
-        }}
-      />
-    </label>
-
-    {form.image && (
-      <span className="text-xs text-muted-foreground font-mono truncate max-w-[250px]">
-        {form.image}
-      </span>
-    )}
-  </div>
-</div>
-
-          {/* Toggles — all three flags */}
+          {/* Toggles */}
           <div className="pt-2 space-y-3">
             <p className="text-[10px] tracking-widest uppercase text-muted-foreground">Product flags</p>
             <Toggle label="Featured (appears in Featured Pieces section)" checked={!!form.featured} onChange={(v) => field("featured", v)} />

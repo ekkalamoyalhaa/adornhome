@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Bodoni_Moda, Montserrat } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { HeaderSpacer } from '@/components/header-spacer'
 import './globals.css'
 
 const bodoni = Bodoni_Moda({
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${bodoni.variable} ${montserrat.variable}`}>
       <body className="font-sans antialiased bg-background text-foreground">
+        <HeaderSpacer />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

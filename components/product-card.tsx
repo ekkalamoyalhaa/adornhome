@@ -61,7 +61,7 @@ export function ProductCard({ product, categoryLabel }: ProductCardProps) {
         </button>
       </div>
 
-      {/* Label — Volume Étude style */}
+      {/* Label */}
       <div className="mt-4">
         {label && (
           <p className="label-caps text-[10px] text-muted-foreground">
