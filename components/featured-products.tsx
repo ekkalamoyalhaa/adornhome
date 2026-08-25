@@ -19,15 +19,18 @@ export async function FeaturedProducts() {
   if (!products.length) return null;
 
   return (
-    <section className="py-16 lg:py-24 bg-secondary">
-      <div className="mx-auto max-w-7xl px-4 lg:px-8">
+    <section className="py-24 lg:py-section bg-background">
+      <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
         <div className="flex items-end justify-between mb-12">
           <div>
-            <p className="text-[9px] tracking-[0.25em] uppercase text-muted-foreground mb-2">Curated Selection</p>
-            <h2 className="font-serif text-3xl lg:text-4xl font-light text-foreground">Featured Pieces</h2>
+            <p className="label-caps mb-3">Curated Selection</p>
+            <h2 className="headline-lg text-foreground">Featured Pieces</h2>
           </div>
-          <Link href="/shop" className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground hover:text-foreground transition-colors">
-            View All →
+          <Link
+            href="/shop"
+            className="label-caps text-muted-foreground hover:text-foreground transition-colors duration-300"
+          >
+            View All &rarr;
           </Link>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">

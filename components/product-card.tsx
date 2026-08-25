@@ -12,7 +12,6 @@ interface Product {
   isNew?: boolean;
   featured?: boolean;
   bestSeller?: boolean;
-  // legacy data.ts fields
   originalPrice?: number;
   newArrival?: boolean;
 }
@@ -30,49 +29,53 @@ export function ProductCard({ product, categoryLabel }: ProductCardProps) {
   return (
     <Link href={href} className="group block">
       {/* Image */}
-      <div className="relative aspect-square overflow-hidden bg-secondary">
+      <div className="relative aspect-square overflow-hidden bg-surface-container-low">
         {product.image ? (
           <Image
             src={product.image}
             alt={product.name}
             fill
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-muted" />
+          <div className="absolute inset-0 bg-surface-container" />
         )}
         {(product.isNew || product.newArrival) && (
-          <span className="absolute top-3 left-3 px-2 py-1 text-[9px] tracking-[0.2em] uppercase bg-foreground text-background">
+          <span className="absolute top-3 left-3 px-2 py-1 label-caps text-[9px] bg-foreground text-background">
             New
           </span>
         )}
         {product.bestSeller && !product.isNew && !product.newArrival && (
-          <span className="absolute top-3 left-3 px-2 py-1 text-[9px] tracking-[0.2em] uppercase bg-accent text-accent-foreground">
+          <span className="absolute top-3 left-3 px-2 py-1 label-caps text-[9px] bg-accent text-accent-foreground">
             Best Seller
           </span>
         )}
         {comparePrice && (
-          <span className="absolute top-3 right-3 px-2 py-1 text-[9px] tracking-[0.2em] uppercase bg-background text-foreground">
+          <span className="absolute top-3 right-3 px-2 py-1 label-caps text-[9px] bg-background text-foreground">
             Sale
           </span>
         )}
+        {/* Quick add button */}
+        <button className="absolute bottom-4 right-4 w-8 h-8 flex items-center justify-center border border-foreground/20 text-foreground hover:bg-foreground hover:text-background transition-colors duration-300 opacity-0 group-hover:opacity-100">
+          +
+        </button>
       </div>
 
-      {/* Label — Adorn style: caps, thin rule, bold caps name */}
-      <div className="mt-3">
+      {/* Label — Volume Étude style */}
+      <div className="mt-4">
         {label && (
-          <p className="text-[9px] tracking-[0.22em] uppercase text-muted-foreground">
+          <p className="label-caps text-[10px] text-muted-foreground">
             {label}
           </p>
         )}
-        <div className="border-t border-border mt-1.5 mb-1.5" />
-        <h3 className="text-[11px] tracking-[0.15em] uppercase font-medium text-foreground group-hover:text-muted-foreground transition-colors leading-snug">
+        <div className="thin-rule" />
+        <h3 className="button-text text-[11px] text-foreground group-hover:text-muted-foreground transition-colors duration-300 leading-snug">
           {product.name}
         </h3>
-        <div className="mt-1.5 flex items-center gap-2">
-          <span className="text-sm text-foreground">${product.price}</span>
+        <div className="mt-2 flex items-center gap-2">
+          <span className="body-md text-foreground">${product.price}</span>
           {comparePrice && (
-            <span className="text-xs text-muted-foreground line-through">${comparePrice}</span>
+            <span className="text-[13px] text-muted-foreground line-through">${comparePrice}</span>
           )}
         </div>
       </div>

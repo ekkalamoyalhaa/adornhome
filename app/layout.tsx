@@ -1,21 +1,25 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, Inter } from 'next/font/google'
+import { Bodoni_Moda, Montserrat } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
-const cormorant = Cormorant_Garamond({
+const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-serif"
-});
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans"
+  variable: "--font-sans",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: 'Adorn Home | Concrete Craftsmenship for the Modern Home',
-  description: 'Discover ocean-inspired concrete pieces, elegant trinkets and handcrafted home decor. Each piece is crafted with care to bring warmth and character to your space.',
+  title: 'Volume Étude | Concrete Craftsmanship for the Modern Home',
+  description: 'An exploration of volume as a quiet language of balance. Discover sculptural concrete pieces, elegant vessels and handcrafted home decor.',
   icons: {
     icon: [
       { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
@@ -28,8 +32,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${inter.variable} bg-background`}>
-      <body className="font-sans antialiased">
+    <html lang="en" className={`${bodoni.variable} ${montserrat.variable}`}>
+      <body className="font-sans antialiased bg-background text-foreground">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

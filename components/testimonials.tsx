@@ -1,5 +1,4 @@
 import Image from "next/image";
-
 import prisma from "@/lib/prisma";
 
 async function getTestimonials() {
@@ -11,7 +10,6 @@ async function getTestimonials() {
   } catch { return []; }
 }
 
-// Fallback stars
 function Stars({ count }: { count: number }) {
   return (
     <div className="flex gap-0.5 mb-4">
@@ -30,12 +28,12 @@ export async function Testimonials() {
   if (!testimonials.length) return null;
 
   return (
-    <section className="py-16 lg:py-24 bg-background">
-      <div className="mx-auto max-w-7xl px-4 lg:px-8">
+    <section className="py-24 lg:py-section bg-background">
+      <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
         {/* Header */}
         <div className="text-center mb-14">
-          <p className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground mb-2">Client Love</p>
-          <h2 className="font-serif text-3xl lg:text-4xl font-light text-foreground">
+          <p className="label-caps mb-3">Client Love</p>
+          <h2 className="headline-lg text-foreground">
             Client Testimonials
           </h2>
           <div className="border-t border-border mt-6 max-w-xl mx-auto" />
@@ -47,14 +45,14 @@ export async function Testimonials() {
             id: string; name: string; location?: string | null;
             text: string; rating: number; image?: string | null;
           }) => (
-            <div key={t.id} className="border border-border bg-card flex flex-col">
+            <div key={t.id} className="border border-border bg-surface-container-lowest flex flex-col">
               {/* Photo */}
               {t.image ? (
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Image src={t.image} alt={t.name} fill className="object-cover object-top" />
                 </div>
               ) : (
-                <div className="aspect-[4/3] bg-secondary flex items-center justify-center">
+                <div className="aspect-[4/3] bg-surface-container flex items-center justify-center">
                   <span className="font-serif text-4xl text-muted-foreground/30">
                     {t.name.charAt(0)}
                   </span>
@@ -64,11 +62,11 @@ export async function Testimonials() {
               {/* Content */}
               <div className="p-7 flex-1 flex flex-col">
                 <Stars count={t.rating} />
-                <p className="text-sm text-foreground leading-relaxed flex-1">
+                <p className="body-md text-foreground leading-relaxed flex-1">
                   &ldquo;{t.text}&rdquo;
                 </p>
                 <p className="mt-6 font-serif text-xl font-light text-foreground">
-                  — {t.name}
+                  &mdash; {t.name}
                 </p>
                 {t.location && (
                   <p className="text-xs text-muted-foreground mt-0.5">{t.location}</p>

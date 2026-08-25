@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-
 import prisma from "@/lib/prisma";
 
 async function getCategories() {
@@ -17,11 +16,11 @@ export async function CategoryGrid() {
   if (!categories.length) return null;
 
   return (
-    <section className="py-16 lg:py-24 bg-background">
-      <div className="mx-auto max-w-7xl px-4 lg:px-8">
+    <section className="py-24 lg:py-section bg-background">
+      <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
         <div className="text-center mb-12">
-          <p className="text-[9px] tracking-[0.25em] uppercase text-muted-foreground mb-2">Explore</p>
-          <h2 className="font-serif text-3xl lg:text-4xl font-light text-foreground">Collections</h2>
+          <p className="label-caps mb-3">Explore</p>
+          <h2 className="headline-lg text-foreground">Collections</h2>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
@@ -31,21 +30,21 @@ export async function CategoryGrid() {
               href={`/category/${cat.slug}`}
               className="group block"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-secondary mb-3">
+              <div className="relative aspect-[4/3] overflow-hidden bg-surface-container-low mb-3">
                 {cat.image ? (
                   <Image
                     src={cat.image}
                     alt={cat.name}
                     fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-muted" />
+                  <div className="absolute inset-0 bg-surface-container" />
                 )}
               </div>
-              <p className="text-[9px] tracking-[0.25em] uppercase text-muted-foreground">{cat.name}</p>
-              <div className="border-t border-border mt-1.5 mb-1.5" />
-              <p className="text-[11px] tracking-[0.15em] uppercase font-medium text-foreground group-hover:text-muted-foreground transition-colors">
+              <p className="label-caps text-[10px] text-muted-foreground">{cat.name}</p>
+              <div className="thin-rule" />
+              <p className="button-text text-[11px] text-foreground group-hover:text-muted-foreground transition-colors duration-300">
                 {cat.description ?? `Shop ${cat.name}`}
               </p>
             </Link>
