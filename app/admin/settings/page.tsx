@@ -14,8 +14,8 @@ interface SettingsMap {
 
 export default function SettingsPage() {
   const [logo, setLogo] = useState<string>("");
-  const [logoWidth, setLogoWidth] = useState<string>("140");
-  const [logoHeight, setLogoHeight] = useState<string>("40");
+  const [logoWidth, setLogoWidth] = useState<string>("64");
+  const [logoHeight, setLogoHeight] = useState<string>("60");
   const [headerHeight, setHeaderHeight] = useState<string>("72");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -25,8 +25,8 @@ export default function SettingsPage() {
       .then((r) => r.json())
       .then((data: SettingsMap) => {
         setLogo(data.site_logo ?? "");
-        setLogoWidth(data.logo_width ?? "140");
-        setLogoHeight(data.logo_height ?? "40");
+        setLogoWidth(data.logo_width ?? "64");
+        setLogoHeight(data.logo_height ?? "60");
         setHeaderHeight(data.header_height ?? "72");
         setLoading(false);
       })

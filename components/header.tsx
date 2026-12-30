@@ -24,14 +24,17 @@ export function Header() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [settings, setSettings] = useState<SiteSettings>({
     site_logo: null,
-    logo_width: "140",
-    logo_height: "40",
+    logo_width: "64",
+    logo_height: "60",
     header_height: "72",
   });
 
+  // Stay blank until settings arrive, so one logo never flashes before another
+  const [loaded, setLoaded] = useState(false);
+
   const headerH = Number(settings.header_height) || 72;
-  const logoW = Number(settings.logo_width) || 140;
-  const logoH = Number(settings.logo_height) || 40;
+  const logoW = Number(settings.logo_width) || 64;
+  const logoH = Number(settings.logo_height) || 60;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -52,34 +55,28 @@ export function Header() {
       .then((data) =>
         setSettings({
           site_logo: data.site_logo ?? null,
-          logo_width: data.logo_width ?? "140",
-          logo_height: data.logo_height ?? "40",
+          logo_width: data.logo_width ?? "64",
+          logo_height: data.logo_height ?? "60",
           header_height: data.header_height ?? "72",
         })
       )
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoaded(true));
   }, []);
 
-  const Logo = () => {
-    if (settings.site_logo) {
-      return (
-        <div style={{ width: logoW, height: logoH }} className="relative">
-          <Image
-            src={settings.site_logo}
-            alt="The Oddative"
-            fill
-            className="object-contain object-left"
-            priority
-          />
-        </div>
-      );
-    }
-    return (
-      <span className="font-serif text-[22px] tracking-wide text-foreground">
-        the oddative
-      </span>
-    );
-  };
+  const Logo = () => (
+    <div style={{ width: logoW, height: logoH }} className="relative">
+      {loaded && (
+        <Image
+          src={settings.site_logo || "/images/adorn-home-logo.png"}
+          alt="Adorn Home"
+          fill
+          className="object-contain"
+          priority
+        />
+      )}
+    </div>
+  );
 
   return (
     <header

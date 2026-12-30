@@ -7,7 +7,7 @@ export function AboutSection() {
       <section className="py-20 lg:py-28 bg-background">
         <div className="mx-auto max-w-3xl px-6 lg:px-10 text-center">
           <p className="body-md font-light text-foreground/85 leading-relaxed">
-            At The Oddative, we channel our passion for concrete craftsmanship into creations that embody
+            At Adorn Home, we channel our passion for concrete craftsmanship into creations that embody
             contemporary elegance.
             <br className="hidden md:block" />
             Since our founding in 2023, our mission has been to introduce high-quality, modern home décor

@@ -58,7 +58,7 @@ export function Footer() {
 
         <div className="mt-16 pt-6 border-t border-white/10 flex items-center justify-between">
           <p className="text-[11px] text-white/35 tracking-wide">
-            &copy; {new Date().getFullYear()} — The Oddative
+            &copy; {new Date().getFullYear()} — Adorn Home
           </p>
         </div>
       </div>

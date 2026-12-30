@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: ProductPageProps) {
   const product = await getProduct(slug);
   if (!product) return { title: "Product Not Found" };
   return {
-    title: `${product.name} — The Oddative`,
-    description: product.description ?? `${product.name} by The Oddative`,
+    title: `${product.name} — Adorn Home`,
+    description: product.description ?? `${product.name} by Adorn Home`,
   };
 }
 
@@ -232,4 +232,4 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <Footer />
     </>
   );
-}
+}

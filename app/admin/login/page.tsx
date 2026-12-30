@@ -29,9 +29,7 @@ export default function AdminLoginPage() {
       {/* Left — brand panel */}
       <div className="hidden lg:flex lg:w-1/2 bg-primary flex-col justify-between p-12">
         <div>
-          <p className="font-serif text-3xl font-light text-primary-foreground tracking-wide">
-            The Oddative
-          </p>
+          <img src="/images/adorn-home-logo.png" alt="Adorn Home" className="h-24 w-auto brightness-0 invert" />
           <p className="text-[10px] tracking-widest uppercase text-primary-foreground/50 mt-1">
             Store Admin
           </p>
@@ -50,7 +48,7 @@ export default function AdminLoginPage() {
       <div className="flex-1 flex items-center justify-center px-8">
         <div className="w-full max-w-sm">
           <div className="mb-10 lg:hidden">
-            <p className="font-serif text-2xl font-light text-foreground">The Oddative</p>
+            <img src="/images/adorn-home-logo.png" alt="Adorn Home" className="h-20 w-auto" />
             <p className="text-[10px] tracking-widest uppercase text-muted-foreground mt-0.5">Store Admin</p>
           </div>
 

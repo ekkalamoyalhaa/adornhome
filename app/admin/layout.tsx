@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminSidebar } from "@/components/admin/sidebar";
 
 export const metadata: Metadata = {
-  title: "The Oddative — Admin",
+  title: "Adorn Home — Admin",
   description: "Store management dashboard",
 };
 
