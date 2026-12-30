@@ -20,7 +20,7 @@ export function AboutSection() {
       <section className="hidden md:grid grid-cols-2">
         <div className="relative aspect-[4/3] lg:aspect-[3/2]">
           <Image
-            src="/images/about-craftsman.jpg"
+            src="/images/about-1.jpg"
             alt="Concrete vase with candlelight"
             fill
             className="object-cover saturate-[0.6]"
@@ -28,7 +28,7 @@ export function AboutSection() {
         </div>
         <div className="relative aspect-[4/3] lg:aspect-[3/2]">
           <Image
-            src="/images/category-trays.jpg"
+            src="/images/about-2.jpg"
             alt="Ginkgo leaf tray"
             fill
             className="object-cover saturate-[0.6]"
