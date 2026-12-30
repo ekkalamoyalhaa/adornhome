@@ -99,18 +99,15 @@ export function Header() {
           </Link>
         </div>
 
-        <Link href="/" className="lg:hidden">
-          <Logo />
-        </Link>
-
+        {/* Centred at every screen size */}
         <Link
           href="/"
-          className="hidden lg:block absolute left-1/2 -translate-x-1/2"
+          className="absolute left-1/2 -translate-x-1/2"
         >
           <Logo />
         </Link>
 
-        <div className="flex items-center justify-end w-[120px]">
+        <div className="ml-auto flex items-center justify-end w-[120px]">
           <button
             className="hover:opacity-60 transition-opacity duration-300"
             onClick={() => setMenuOpen(true)}
