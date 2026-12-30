@@ -4,6 +4,14 @@ import { mkdir } from "fs/promises";
 import path from "path";
 import { requireAdmin } from "@/lib/auth";
 
+const TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+const MAX_BYTES = 5 * 1024 * 1024;
+
 // ✅ Named export, NOT default export
 export async function POST(request: NextRequest) {
   const admin = await requireAdmin(request);
@@ -16,6 +24,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "No file provided" }, { status: 400 });
   }
 
+  const ext = TYPES[file.type];
+  if (!ext) {
+    return NextResponse.json({ error: "Use a JPG, PNG, WebP or GIF image." }, { status: 400 });
+  }
+  if (file.size > MAX_BYTES) {
+    return NextResponse.json({ error: "Images must be 5 MB or smaller." }, { status: 400 });
+  }
+
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
 
@@ -23,8 +39,8 @@ export async function POST(request: NextRequest) {
   await mkdir(uploadDir, { recursive: true });
 
   const timestamp = Date.now();
-  const originalName = file.name.replace(/[^a-zA-Z0-9.-]/g, "-");
-  const filename = `${timestamp}-${originalName}`;
+  const baseName = file.name.replace(/\.[^.]*$/, "").replace(/[^a-zA-Z0-9-]/g, "-").slice(0, 60);
+  const filename = `${timestamp}-${baseName}.${ext}`;
   const filepath = path.join(uploadDir, filename);
 
   await writeFile(filepath, buffer);

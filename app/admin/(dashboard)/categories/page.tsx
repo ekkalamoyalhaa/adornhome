@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   PageHeader, Table, Th, Td, Tr, Button,
   Modal, Input, Textarea, SearchBar, Empty
 } from "@/components/admin/ui";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload } from "lucide-react";
 
 interface Category {
   id: string; name: string; slug: string; description?: string;
@@ -27,6 +27,10 @@ export default function CategoriesPage() {
   const [editing, setEditing] = useState<Category | null>(null);
   const [form, setForm] = useState<Partial<Category>>(empty());
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
+  const uploadRun = useRef(0);
 
   async function load() {
     setLoading(true);
@@ -38,8 +42,9 @@ export default function CategoriesPage() {
 
   useEffect(() => { load(); }, []);
 
-  function openCreate() { setForm(empty()); setEditing(null); setModal("create"); }
-  function openEdit(c: Category) { setForm({ ...c }); setEditing(c); setModal("edit"); }
+  function resetUpload() { uploadRun.current++; setUploading(false); setUploadError(""); }
+  function openCreate() { resetUpload(); setForm(empty()); setEditing(null); setModal("create"); }
+  function openEdit(c: Category) { resetUpload(); setForm({ ...c }); setEditing(c); setModal("edit"); }
   function field(key: keyof Category, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
   }
@@ -48,6 +53,27 @@ export default function CategoriesPage() {
       ...f, name,
       slug: f.slug && f.slug !== slugify(f.name ?? "") ? f.slug : slugify(name),
     }));
+  }
+
+  async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // lets the same file be picked again
+    if (!file) return;
+    const run = ++uploadRun.current;
+    setUploading(true);
+    setUploadError("");
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body });
+      const data = await res.json().catch(() => null);
+      if (run !== uploadRun.current) return; // form was reopened meanwhile
+      if (res.ok && data?.url) field("image", data.url);
+      else setUploadError(res.status === 413 ? "That image is too large." : data?.error ?? "Upload failed. Try again.");
+    } catch {
+      if (run === uploadRun.current) setUploadError("Upload failed. Check your connection.");
+    }
+    if (run === uploadRun.current) setUploading(false);
   }
 
   async function handleSave() {
@@ -187,7 +213,20 @@ export default function CategoriesPage() {
           <Input label="Name" name="name" value={form.name ?? ""} onChange={(e) => handleName(e.target.value)} required />
           <Input label="Slug" name="slug" value={form.slug ?? ""} onChange={(e) => field("slug", e.target.value)} required />
           <Textarea label="Description" name="description" value={form.description ?? ""} onChange={(e) => field("description", e.target.value)} rows={3} />
-          <Input label="Image path" name="image" value={form.image ?? ""} onChange={(e) => field("image", e.target.value)} placeholder="/images/category-name.jpg" />
+          <div className="space-y-2">
+            <p className="text-xs tracking-widest uppercase text-muted-foreground">Image</p>
+            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleUpload} className="hidden" />
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={() => fileInput.current?.click()} disabled={uploading}>
+                <Upload className="h-4 w-4" /> {uploading ? "Uploading…" : form.image ? "Replace image" : "Upload image"}
+              </Button>
+              {form.image && !uploading && (
+                <Button variant="ghost" onClick={() => field("image", "")}>Remove</Button>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">JPG, PNG, WebP or GIF, up to 5 MB.</p>
+            {uploadError && <p role="alert" className="text-xs text-red-600">{uploadError}</p>}
+          </div>
           {form.image && (
             <div className="relative aspect-video bg-secondary rounded-sm overflow-hidden">
               <Image src={form.image} alt="Preview" fill className="object-cover" onError={() => {}} />
@@ -195,7 +234,7 @@ export default function CategoriesPage() {
           )}
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <Button variant="secondary" onClick={() => setModal(null)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving}>
+            <Button onClick={handleSave} disabled={saving || uploading}>
               {saving ? "Saving…" : modal === "create" ? "Create Category" : "Save Changes"}
             </Button>
           </div>
