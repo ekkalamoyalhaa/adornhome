@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-sm"
-                placeholder="admin@example.com"
+                placeholder="you@example.com"
               />
             </div>
             <div className="space-y-1.5">

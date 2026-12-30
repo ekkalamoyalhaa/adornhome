@@ -45,6 +45,10 @@ export async function GET(request: NextRequest) {
 
 // POST /api/orders — create order (storefront checkout)
 export async function POST(request: NextRequest) {
+  // No public checkout yet, so only admins may create orders here
+  const admin = await requireAdmin(request);
+  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   const body = await request.json();
   const { userId, items, shippingAddress, notes } = body;
 

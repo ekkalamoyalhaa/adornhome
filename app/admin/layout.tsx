@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { AdminSidebar } from "@/components/admin/sidebar";
 
 export const metadata: Metadata = {
   title: "Adorn Home — Admin",
   description: "Store management dashboard",
+  robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({
@@ -11,12 +11,5 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div className="min-h-screen bg-background flex">
-      <AdminSidebar />
-      <main className="flex-1 min-w-0 overflow-auto">
-        {children}
-      </main>
-    </div>
-  );
+  return children;
 }
